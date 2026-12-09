@@ -1,0 +1,5 @@
+CONFIGURATION AUDIT  (5 device(s): NT-ACC01=NT-ACC01_running-config.txt, NT-ACC02=NT-ACC02_running-config.txt, NT-CORE01=NT-CORE01_running-config.txt, NT-PE01=NT-PE01_running-config.txt, NT-PE02=NT-PE02_running-config.txt)
+----------------------------------------------------------------------------------------------------
+PASS: no policy violations and no unapproved drift.
+----------------------------------------------------------------------------------------------------
+Totals: CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0

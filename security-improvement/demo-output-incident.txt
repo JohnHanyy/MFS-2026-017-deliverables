@@ -1,0 +1,73 @@
+MERIDIAN GUARD - demo on the incident evidence
+
+1. HARDENING POLICY on the 22 Oct baseline, before the intrusion  (4 device(s): NT-ACC02=cfg-NT-ACC02-20261022-233000.txt, NT-CORE01=cfg-NT-CORE01-20261022-233000.txt, NT-PE01=cfg-NT-PE01-20261022-233000.txt, NT-PE02=cfg-NT-PE02-20261022-233000.txt)
+----------------------------------------------------------------------------------------------------
+HIGH     P01   NT-ACC02               line vty 5 15 has no access-class: remote login is open to any source address
+HIGH     P01   NT-ACC02               line vty 0 4 has no access-class: remote login is open to any source address
+HIGH     P04   NT-ACC02               account 'backupops' uses a type 7 password (reversible encoding, not a hash)
+HIGH     P05   NT-ACC02               no syslog server configured: this device sends no log messages
+HIGH     P12   NT-ACC02, NT-CORE01, NT-PE01 account 'backupops' has the same stored credential on 3 devices (one leak opens all)
+HIGH     P04   NT-CORE01              account 'backupops' uses a type 7 password (reversible encoding, not a hash)
+HIGH     P01   NT-PE01                line vty 0 4 has no access-class: remote login is open to any source address
+HIGH     P04   NT-PE01                account 'backupops' uses a type 7 password (reversible encoding, not a hash)
+HIGH     P10   NT-PE02                GigabitEthernet0/0 faces an external network (198.51.100.1) with no inbound filter
+MEDIUM   P03   NT-ACC02               line vty 5 15 does not restrict remote access to SSH
+MEDIUM   P13   NT-ACC02, NT-CORE01, NT-PE01, NT-PE02 the same enable secret is stored on 4 devices
+MEDIUM   P09   NT-CORE01              no login block-for: password guessing is not slowed down
+MEDIUM   P09   NT-PE01                no login block-for: password guessing is not slowed down
+MEDIUM   P09   NT-PE02                no login block-for: password guessing is not slowed down
+MEDIUM   P11   NT-PE02                OSPF is active on external interface GigabitEthernet0/0 (not passive)
+LOW      P08   NT-CORE01              console session never times out (exec-timeout 0 0)
+LOW      P08   NT-PE01                console session never times out (exec-timeout 0 0)
+LOW      P08   NT-PE02                console session never times out (exec-timeout 0 0)
+----------------------------------------------------------------------------------------------------
+Totals: CRITICAL 0, HIGH 9, MEDIUM 6, LOW 3
+
+2. DRIFT between the baseline and the newest backup  (4 device(s): NT-ACC02=cfg-NT-ACC02-20261023-233000.txt, NT-CORE01=cfg-NT-CORE01-20261022-233000.txt, NT-PE01=cfg-NT-PE01-20261023-012100.txt, NT-PE02=cfg-NT-PE02-20261022-233000.txt)
+----------------------------------------------------------------------------------------------------
+CRITICAL DRIFT NT-ACC02               new port-mirroring session: +monitor session 1 destination interface Fa0/3
+CRITICAL DRIFT NT-ACC02               new port-mirroring session: +monitor session 1 source interface Fa0/1
+CRITICAL DRIFT NT-PE01                new privilege-15 account: +username svc-maint privilege 15 secret 5 <hidden>
+HIGH     DRIFT NT-PE01                access list now permits an extra source: +access-list 20 permit host 198.51.100.66
+HIGH     DRIFT NT-PE01                remote-access filter changed: +line vty 0 4 / access-class 20 in
+HIGH     DRIFT NT-PE01                access list now permits an extra source: +access-list 20 permit 10.10.10.0 0.0.0.255
+----------------------------------------------------------------------------------------------------
+Totals: CRITICAL 3, HIGH 3, MEDIUM 0, LOW 0
+
+3. LOG CORRELATION on syslog, AAA accounting and NetFlow
+LOG CORRELATION  (54 syslog lines, 21 AAA sessions, 268 flows)
+----------------------------------------------------------------------------------------------------
+23 Oct 01:12:41  HIGH     D05  NT-PE01    SSH/Telnet flow from 198.51.100.66 (not the management network): 6 packets, 360 bytes, until 01:12:49  [netflow:49]
+23 Oct 01:12:44  HIGH     D01  NT-PE01    failed login as 'netadmin' from 198.51.100.66, outside the management network  [syslog:13]
+23 Oct 01:13:55  HIGH     D05  NT-PE01    SSH/Telnet flow from 198.51.100.66 (not the management network): 6 packets, 360 bytes, until 01:14:03  [netflow:50]
+23 Oct 01:13:58  HIGH     D01  NT-PE01    failed login as 'netadmin' from 198.51.100.66, outside the management network  [syslog:14]
+23 Oct 01:15:27  HIGH     D05  NT-PE01    SSH/Telnet flow from 198.51.100.66 (not the management network): 6 packets, 360 bytes, until 01:15:36  [netflow:51]
+23 Oct 01:15:30  HIGH     D01  NT-PE01    failed login as 'netadmin' from 198.51.100.66, outside the management network  [syslog:15]
+23 Oct 01:17:02  CRITICAL D05  NT-PE01    SSH/Telnet flow from 198.51.100.66 (not the management network): 243 packets, 28640 bytes, until 01:29:44  [netflow:53]
+23 Oct 01:17:06  CRITICAL D02  NT-PE01    login as 'netadmin' succeeded after 3 failure(s) in 10 min (198.51.100.66)  [syslog:16]
+23 Oct 01:17:06  HIGH     D06  NT-PE01    session 7019 by 'netadmin' has source 0.0.0.0 instead of the operations server  [aaa:14]
+23 Oct 01:18:49  HIGH     D09  NT-PE01    configuration changed but no configuration command was accounted [netadmin(7019)]: Configured from console by console  [syslog:17]
+23 Oct 01:19:34  CRITICAL D04  NT-PE01    login by 'svc-maint', an account that is not in the approved baseline  [syslog:18]
+23 Oct 01:19:34  HIGH     D06  NT-PE01    session 7020 by 'svc-maint' has source 0.0.0.0 instead of the operations server  [aaa:15]
+23 Oct 01:19:34  HIGH     D07  NT-PE01    session 7020 by 'svc-maint' has no matching SSH flow in NetFlow (login did not cross a monitored path)  [aaa:15]
+23 Oct 01:20:58  HIGH     D09  NT-PE01    configuration changed but no configuration command was accounted [netadmin(7019), svc-maint(7020)]: Configured from console by console  [syslog:19]
+23 Oct 01:21:00  MEDIUM   D12  NT-PE01    TFTP to the backup server outside the backup window: 10 packets, 1876 bytes  [netflow:54]
+23 Oct 01:31:07  HIGH     D06  NT-CORE01  session 7021 by 'backupops' has source 0.0.0.0 instead of the operations server  [aaa:17]
+23 Oct 01:31:07  HIGH     D07  NT-CORE01  session 7021 by 'backupops' has no matching SSH flow in NetFlow (login did not cross a monitored path)  [aaa:17]
+23 Oct 01:31:07  HIGH     D08  NT-CORE01  backup account used outside its job profile: started 01:31:07, lasted 775 s (normal: 18:00:00, under 120 s)  [aaa:17]
+23 Oct 01:35:48  HIGH     D03  NT-PE02    failed login for 'backupops', an account that does not exist on this device (credential tried across devices), source 10.10.10.50  [syslog:21]
+23 Oct 01:35:59  HIGH     D03  NT-PE02    failed login for 'backupops', an account that does not exist on this device (credential tried across devices), source 10.10.10.50  [syslog:22]
+23 Oct 01:36:10  HIGH     D03  NT-PE02    failed login for 'backupops', an account that does not exist on this device (credential tried across devices), source 10.10.10.50  [syslog:23]
+23 Oct 01:42:08  HIGH     D11  NT-PE01    GRE tunnel traffic 10.0.12.1 -> 10.0.12.2: 118 packets, 8732 bytes, until 01:53:40  [netflow:59]
+23 Oct 01:42:09  HIGH     D11  NT-CORE01  GRE tunnel traffic 10.0.12.2 -> 10.0.12.1: 115 packets, 8510 bytes, until 01:53:41  [netflow:60]
+23 Oct 01:42:14  HIGH     D10  NT-PE01    tunnel interface came up: Line protocol on Interface Tunnel17, changed state to up  [syslog:24]
+23 Oct 01:42:14  HIGH     D10  NT-CORE01  tunnel interface came up: Line protocol on Interface Tunnel17, changed state to up  [syslog:25]
+23 Oct 01:42:17  HIGH     D09  NT-CORE01  configuration changed but no configuration command was accounted [backupops(7021)]: Configured from console by console  [syslog:26]
+23 Oct 01:55:10  HIGH     D11  NT-PE01    GRE tunnel traffic 10.0.12.1 -> 10.0.12.2: 14 packets, 1484 bytes, until 01:55:18  [netflow:62]
+23 Oct 01:55:12  CRITICAL D09  NT-PE01    configuration changed but no configuration command was accounted [no session open]: Configured from console by console  [syslog:27]
+23 Oct 02:04:30  CRITICAL D12  NT-PE01    TFTP to 198.51.100.66, which is not the backup server: 3 packets, 220 bytes  [netflow:63]
+23 Oct 02:13:20  CRITICAL D09  NT-PE01    configuration changed but no configuration command was accounted [no session open]: Configured from console by console  [syslog:28]
+23 Oct 02:13:20  CRITICAL D13  NT-PE01    last syslog message at 23 Oct 02:13:20, yet 4 later login session(s) produced no log (first at 23 Oct 10:42): logging has stopped on this device  [syslog+aaa]
+----------------------------------------------------------------------------------------------------
+Totals: CRITICAL 7, HIGH 23, MEDIUM 1
+First alert at 01:12:41; first configuration change after it at 01:18:49: 6 min 8 s of warning.

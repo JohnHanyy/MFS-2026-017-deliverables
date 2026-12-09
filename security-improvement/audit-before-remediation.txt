@@ -1,0 +1,43 @@
+(not in the managed inventory, skipped: EXT-SW01)
+CONFIGURATION AUDIT  (5 device(s): NT-ACC01=NT-ACC01-running-current.txt, NT-ACC02=NT-ACC02-running-current.txt, NT-CORE01=NT-CORE01-running-current.txt, NT-PE01=NT-PE01-running-current.txt, NT-PE02=NT-PE02-running-current.txt)
+----------------------------------------------------------------------------------------------------
+CRITICAL DRIFT NT-ACC02               new port-mirroring session: +monitor session 1 source interface Fa0/1
+CRITICAL DRIFT NT-ACC02               new port-mirroring session: +monitor session 1 destination interface Fa0/3
+CRITICAL DRIFT NT-CORE01              new tunnel interface: +interface Tunnel17
+CRITICAL DRIFT NT-PE01                new tunnel interface: +interface Tunnel17
+CRITICAL DRIFT NT-PE01                syslog server removed: -logging 10.10.10.50
+CRITICAL DRIFT NT-PE01                new privilege-15 account: +username svc-maint privilege 15 secret 5 <hidden>
+CRITICAL P02   NT-PE01                line vty 0 4 uses ACL 20 which permits a source outside 10.10.10.0/24: 'access-list 20 permit host 198.51.100.66'
+HIGH     P01   NT-ACC01               line vty 0 4 has no access-class: remote login is open to any source address
+HIGH     P01   NT-ACC01               line vty 5 15 has no access-class: remote login is open to any source address
+HIGH     P04   NT-ACC01               account 'backupops' uses a type 7 password (reversible encoding, not a hash)
+HIGH     P05   NT-ACC01               no syslog server configured: this device sends no log messages
+HIGH     P12   NT-ACC01, NT-ACC02, NT-CORE01, NT-PE01 account 'backupops' has the same stored credential on 4 devices (one leak opens all)
+HIGH     P01   NT-ACC02               line vty 5 15 has no access-class: remote login is open to any source address
+HIGH     P01   NT-ACC02               line vty 0 4 has no access-class: remote login is open to any source address
+HIGH     P04   NT-ACC02               account 'backupops' uses a type 7 password (reversible encoding, not a hash)
+HIGH     P05   NT-ACC02               no syslog server configured: this device sends no log messages
+HIGH     P07   NT-ACC02               port mirroring is active: 'monitor session 1 destination interface Fa0/3'
+HIGH     P07   NT-ACC02               port mirroring is active: 'monitor session 1 source interface Fa0/1'
+HIGH     P04   NT-CORE01              account 'backupops' uses a type 7 password (reversible encoding, not a hash)
+HIGH     P06   NT-CORE01              interface Tunnel17 is configured (tunnels need an approved change)
+HIGH     DRIFT NT-PE01                new static route: +ip route 10.30.30.200 255.255.255.255 172.31.17.2
+HIGH     DRIFT NT-PE01                access list now permits an extra source: +access-list 20 permit 10.10.10.0 0.0.0.255
+HIGH     DRIFT NT-PE01                access list now permits an extra source: +access-list 20 permit host 198.51.100.66
+HIGH     DRIFT NT-PE01                remote-access filter changed: +line vty 0 4 / access-class 20 in
+HIGH     P04   NT-PE01                account 'backupops' uses a type 7 password (reversible encoding, not a hash)
+HIGH     P05   NT-PE01                no syslog server configured: this device sends no log messages
+HIGH     P06   NT-PE01                interface Tunnel17 is configured (tunnels need an approved change)
+HIGH     P10   NT-PE02                GigabitEthernet0/0 faces an external network (198.51.100.1) with no inbound filter
+MEDIUM   P03   NT-ACC01               line vty 5 15 does not restrict remote access to SSH
+MEDIUM   P13   NT-ACC01, NT-ACC02, NT-CORE01, NT-PE01, NT-PE02 the same enable secret is stored on 5 devices
+MEDIUM   P03   NT-ACC02               line vty 5 15 does not restrict remote access to SSH
+MEDIUM   P09   NT-CORE01              no login block-for: password guessing is not slowed down
+MEDIUM   P09   NT-PE01                no login block-for: password guessing is not slowed down
+MEDIUM   P09   NT-PE02                no login block-for: password guessing is not slowed down
+MEDIUM   P11   NT-PE02                OSPF is active on external interface GigabitEthernet0/0 (not passive)
+LOW      P08   NT-CORE01              console session never times out (exec-timeout 0 0)
+LOW      P08   NT-PE01                console session never times out (exec-timeout 0 0)
+LOW      P08   NT-PE02                console session never times out (exec-timeout 0 0)
+----------------------------------------------------------------------------------------------------
+Totals: CRITICAL 7, HIGH 21, MEDIUM 7, LOW 3
